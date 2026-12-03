@@ -1531,6 +1531,49 @@ Resources:
             Period: 60
             Stat: Sum
 
+  PrivateApi4xxRateAnomalyAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: DeployAlarms
+    Properties:
+      AlarmName: !Sub "${AWS::StackName}-${Environment}-OTGPrivateApi-4xx-rate-anomaly"
+      AlarmDescription: !Sub "(Trial Alarm - No Actions) OTG ${Environment} Private API Gateway 4XX error rate is anomalously high"
+      EvaluationPeriods: 3
+      DatapointsToAlarm: 2
+      ComparisonOperator: GreaterThanUpperThreshold
+      TreatMissingData: notBreaching
+      ThresholdMetricId: privateAnomalyBand
+      Metrics:
+        - Id: privateApi4xxErrors
+          MetricStat:
+            Metric:
+              Namespace: AWS/ApiGateway
+              MetricName: 4XXError
+              Dimensions:
+                - Name: ApiName
+                  Value: !Sub "${AWS::StackName}-private"
+            Period: 300
+            Stat: Sum
+          ReturnData: false
+        - Id: privateApiInvocations
+          MetricStat:
+            Metric:
+              Namespace: AWS/ApiGateway
+              MetricName: Count
+              Dimensions:
+                - Name: ApiName
+                  Value: !Sub "${AWS::StackName}-private"
+            Period: 300
+            Stat: Sum
+          ReturnData: false
+        - Id: private4xxErrorRate
+          Expression: "IF(privateApiInvocations > 0, (privateApi4xxErrors / privateApiInvocations) * 100, 0)"
+          Label: Private API 4XX Error Rate
+          ReturnData: true
+        - Id: privateAnomalyBand
+          Expression: ANOMALY_DETECTION_BAND(private4xxErrorRate, 2)
+          Label: Private API 4XX Anomaly Band
+          ReturnData: true
+
   Token4XXApiGwErrorAlarm:
     Type: AWS::CloudWatch::Alarm
     Condition: DeployAlarms
