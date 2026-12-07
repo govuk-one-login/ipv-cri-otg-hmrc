@@ -50,14 +50,11 @@ Conditions:
   IsLocalDevEnvironment: !Equals [!Ref Environment, localdev]
   IsDevLikeEnvironment:
     !Or [!Condition IsLocalDevEnvironment, !Condition IsDevEnvironment]
-  IsDevBuildEnvironment:
-    !Or [!Condition IsDevLikeEnvironment, !Equals [!Ref Environment, build]]
   IsProdOrIntegrationEnvironment:
     !Or [!Condition IsProdEnvironment, !Equals [!Ref Environment, integration]]
   IsProdEnvironment: !Equals [!Ref Environment, production]
   IsNotProdOrIntegrationEnvironment:
     !Not [!Condition IsProdOrIntegrationEnvironment]
-  IsNotDevBuildEnvironment: !Not [!Condition IsDevBuildEnvironment]
   IsNotProdEnvironment: !Not [!Condition IsProdEnvironment]
   DeployAlarms:
     !Or [!Condition IsProdEnvironment, !Equals [!Ref DeployAlarmsInDev, true]]
@@ -80,18 +77,6 @@ Mappings:
       staging: arn:aws:secretsmanager:eu-west-2:216552277552:secret:DynatraceNonProductionVariables
       integration: arn:aws:secretsmanager:eu-west-2:216552277552:secret:DynatraceNonProductionVariables
       production: arn:aws:secretsmanager:eu-west-2:216552277552:secret:DynatraceProductionVariables
-
-  PlatformConfiguration:
-    dev:
-      CSLSEGRESS: arn:aws:logs:eu-west-2:885513274347:destination:csls_cw_logs_destination_prodpython-2
-    build:
-      CSLSEGRESS: arn:aws:logs:eu-west-2:885513274347:destination:csls_cw_logs_destination_prodpython-2
-    staging:
-      CSLSEGRESS: arn:aws:logs:eu-west-2:885513274347:destination:csls_cw_logs_destination_prodpython-2
-    integration:
-      CSLSEGRESS: arn:aws:logs:eu-west-2:885513274347:destination:csls_cw_logs_destination_prodpython-2
-    production:
-      CSLSEGRESS: arn:aws:logs:eu-west-2:885513274347:destination:csls_cw_logs_destination_prodpython-2
 
   SchedulerConfig:
     dev:
@@ -484,15 +469,6 @@ Resources:
       LogGroupName: !Sub /aws/vendedlogs/apigateway/${AWS::StackName}-${PrivateOTGApi}-private-AccessLogs
       RetentionInDays: 30
 
-  PrivateOTGApiAccessLogSubscriptionFilterCSLS:
-    Type: AWS::Logs::SubscriptionFilter
-    Condition: IsNotDevBuildEnvironment
-    Properties:
-      FilterPattern: ""
-      LogGroupName: !Ref PrivateOTGApiAccessLogGroup
-      DestinationArn:
-        !FindInMap [PlatformConfiguration, !Ref Environment, CSLSEGRESS]
-
   PrivateOTGApiFatalErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
     Properties:
@@ -554,15 +530,6 @@ Resources:
     Properties:
       LogGroupName: !Sub /aws/lambda/${AWS::StackName}/BearerTokenHandlerFunction
       RetentionInDays: 30
-
-  BearerTokenHandlerFunctionLogsSubscriptionFilterCSLS:
-    Type: AWS::Logs::SubscriptionFilter
-    Condition: IsNotDevBuildEnvironment
-    Properties:
-      FilterPattern: ""
-      LogGroupName: !Ref BearerTokenHandlerFunctionLogGroup
-      DestinationArn:
-        !FindInMap [PlatformConfiguration, !Ref Environment, CSLSEGRESS]
 
   # BearerTokenHandlerFunction Alarms
   BearerTokenHandlerFunctionErrorMetricFilter:
@@ -1016,15 +983,6 @@ Resources:
           !Ref AWS::NoValue,
         ]
 
-  OAuthTokenStateMachineLogsSubscriptionFilterCSLS:
-    Type: AWS::Logs::SubscriptionFilter
-    Condition: IsNotDevBuildEnvironment
-    Properties:
-      FilterPattern: ""
-      LogGroupName: !Ref RedactedOAuthTokenStateMachineLogGroup
-      DestinationArn:
-        !FindInMap [PlatformConfiguration, !Ref Environment, CSLSEGRESS]
-
   OAuthTokenStateMachineFailedMetric:
     Type: AWS::Logs::MetricFilter
     Properties:
@@ -1108,15 +1066,6 @@ Resources:
     Properties:
       LogGroupName: !Sub /aws/vendedlogs/states/${AWS::StackName}-BearerTokenRetrieval-state-machine-logs
       RetentionInDays: 30
-
-  BearerTokenRetrievalStateMachineLogsSubscriptionFilterCSLS:
-    Type: AWS::Logs::SubscriptionFilter
-    Condition: IsNotDevBuildEnvironment
-    Properties:
-      FilterPattern: ""
-      LogGroupName: !Ref RedactedBearerTokenRetrievalStateMachineLogGroup
-      DestinationArn:
-        !FindInMap [PlatformConfiguration, !Ref Environment, CSLSEGRESS]
 
   BearerTokenRetrievalStateMachineTaskFailedMetric:
     Type: AWS::Logs::MetricFilter
