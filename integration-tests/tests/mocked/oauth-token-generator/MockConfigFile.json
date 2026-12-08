@@ -50,7 +50,7 @@
           "Payload": {
             "token": "999999999999",
             "tokenExpiry": 999999999999,
-            "tokenExpiryInMinutes": 240
+            "tokenRefreshInMinutes": 240
           }
         }
       }
@@ -89,7 +89,7 @@
           "Payload": {
             "token": "999999999999",
             "tokenExpiry": 999999999999,
-            "tokenExpiryInMinutes": 240
+            "tokenRefreshInMinutes": 240
           }
         }
       }

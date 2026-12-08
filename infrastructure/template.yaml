@@ -776,7 +776,7 @@ Resources:
     Condition: IsNotProdOrIntegrationEnvironment
     Properties:
       Name: !Sub HMRC/BearerToken/${AWS::StackName}/stub
-      SecretString: '{"token":"goodToken","tokenExpiry":"1726568475877","tokenExpiryInMinutes":"120"}'
+      SecretString: '{"token":"goodToken","tokenExpiry":"1726568475877","tokenRefreshInMinutes":"120"}'
 
   BearerTokenSandbox:
     Type: AWS::SecretsManager::Secret

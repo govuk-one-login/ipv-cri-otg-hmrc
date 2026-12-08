@@ -73,7 +73,7 @@
                   "Mode": "OFF"
                 },
                 "Name.$": "States.Format('{}-{}', $.StackName.value, $.tokenType)",
-                "ScheduleExpression.$": "States.Format('rate({} minutes)', $.response.Payload.tokenExpiryInMinutes)",
+                "ScheduleExpression.$": "States.Format('rate({} minutes)', $.response.Payload.tokenRefreshInMinutes)",
                 "Target": {
                   "Arn.$": "$$.StateMachine.Id",
                   "Input.$": "$$.Execution.Input",
