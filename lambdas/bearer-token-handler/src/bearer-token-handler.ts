@@ -77,11 +77,10 @@ export class BearerTokenHandler implements LambdaInterface {
   private async handleResponse(response: Response): Promise<unknown> {
     if (response.ok) {
       const body = (await response.json()) as OAuthResponse;
-      const expiry = body.expires_in / 2;
       return {
         token: body.access_token,
-        tokenExpiry: (Date.now() + expiry * 1000).toString(),
-        tokenExpiryInMinutes: expiry / 60,
+        tokenExpiry: (Date.now() + body.expires_in * 1000).toString(),
+        tokenRefreshInMinutes: body.expires_in / 2 / 60, // Refresh at half the token lifetime
       };
     }
     throw new Error(

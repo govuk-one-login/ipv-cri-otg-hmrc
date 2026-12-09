@@ -45,13 +45,13 @@ describe("bearer-token-handler", () => {
     const halfOfExpiryInSeconds = mockedExpiryInSeconds / 2;
     const expectedTokenExpiry = (
       firstJune2021Midnight +
-      halfOfExpiryInSeconds * 1000
+      mockedExpiryInSeconds * 1000
     ).toString();
-    const expectedTokenExpiryInMins = halfOfExpiryInSeconds / 60;
+    const expectedTokenRefreshInMins = halfOfExpiryInSeconds / 60;
     expect(result).toStrictEqual({
       token: mockedAccessToken,
       tokenExpiry: expectedTokenExpiry,
-      tokenExpiryInMinutes: expectedTokenExpiryInMins,
+      tokenRefreshInMinutes: expectedTokenRefreshInMins,
     });
   });
 
